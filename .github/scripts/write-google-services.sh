@@ -9,8 +9,12 @@ if [ "${trimmed:0:1}" != "{" ] && decoded="$(printf '%s' "$value" | base64 --dec
   value="$decoded"
 fi
 printf '%s' "$value" > "$out"
-if ! err="$(jq empty "$out" 2>&1)"; then
-  echo "::error::GOOGLE_SERVICES_JSON is not valid JSON ($err). Paste the file's contents exactly once, with nothing before or after it."
+if ! count="$(jq -s 'length' "$out" 2>&1)"; then
+  echo "::error::GOOGLE_SERVICES_JSON is not valid JSON ($count). Paste the file's contents exactly once, with nothing before or after it."
+  exit 1
+fi
+if [ "$count" != "1" ]; then
+  echo "::error::GOOGLE_SERVICES_JSON holds $count JSON objects instead of 1 (was the file pasted more than once?). Paste its contents exactly once."
   exit 1
 fi
 for pkg in com.ilieinc.dontsleep com.ilieinc.dontsleep.test; do
