@@ -6,6 +6,7 @@ appVersionCode = "39"
 minSdk = "24"
 targetSdk = "37"
 compileSdk = "37"
+compileSdkMinor = "2"
 jvmTarget = "21"
 
 # Plugin + Tooling
