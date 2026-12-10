@@ -24,9 +24,28 @@ android {
         versionName = "2.$versionCode"
     }
 
+    // Release signing comes from Gradle properties or environment variables
+    // (see docs/release-signing.md). Without them, release builds are unsigned.
+    val signingValue = { name: String ->
+        providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orNull
+    }
+    val releaseStoreFile = signingValue("DONTSLEEP_STORE_FILE")?.let { rootProject.file(it) }
+
+    signingConfigs {
+        if (releaseStoreFile?.exists() == true) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingValue("DONTSLEEP_STORE_PASSWORD")
+                keyAlias = signingValue("DONTSLEEP_KEY_ALIAS")
+                keyPassword = signingValue("DONTSLEEP_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
         debug {
             applicationIdSuffix = ".test"
@@ -59,7 +78,6 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
@@ -68,10 +86,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.cardview)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.lifecycle.extensions)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -91,9 +106,8 @@ dependencies {
     // Google Material
     implementation(libs.google.material)
 
-    // Kotlin + Coroutines
+    // Coroutines
     implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlin.stdlib.jdk7)
 
     // Misc
     implementation(libs.kotlinx.serialization.json)

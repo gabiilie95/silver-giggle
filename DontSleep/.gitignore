@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 /app/release/
+
+# Secrets: never commit these
+*.jks
+*.keystore
+keystore.properties
+app/google-services.json
