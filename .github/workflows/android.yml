@@ -42,7 +42,7 @@ jobs:
             echo "::error::Secret GOOGLE_SERVICES_JSON is not set. See DontSleep/docs/release-signing.md."
             exit 1
           fi
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          ../.github/scripts/write-google-services.sh
 
       - name: Build debug APK and run unit tests
         run: ./gradlew assembleDebug testDebugUnitTest
@@ -79,7 +79,7 @@ jobs:
               exit 1
             fi
           done
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          ../.github/scripts/write-google-services.sh
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
       - name: Build signed release APK and bundle
